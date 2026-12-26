@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "components/macros.html" import entete, vide, jeton %}{% from "admin/_terminal.html" import fenetre with context %}
+{% block titre %}Terminaux biométriques{% endblock %}
+{% block contenu %}
+{% call entete('Terminaux biométriques','Appareils de pointage et synchronisation','fingerprint') %}<button class="btn btn-principal" data-bs-toggle="modal" data-bs-target="#m-terminal">{{ icone('plus') }} Ajouter</button>{% endcall %}
+{% if not actif %}<div class="alerte avertir">{{ icone('info') }}<span>Le double pointage est désactivé : les terminaux ne sont pas interrogés automatiquement.</span><a class="btn btn-second btn-petit" href="{{ url_for('admin.settings', onglet='presences') }}">Activer</a></div>{% endif %}
+<div class="alerte info">{{ icone('shield-check') }}<span>CIMS ne reçoit que des identifiants et des heures. Les empreintes restent dans l’appareil. Un employé qui refuse la biométrie pointe dans l’application, puis vous confirmez sa présence.</span></div>
+{% if liste %}<div class="cartes">{% for d in liste %}<article class="carte{{ ' passe' if not d.actif }}"><header><span class="page-icone">{{ icone('flask-conical' if d.genre == 'simulateur' else 'fingerprint') }}</span><div><h2>{{ d.nom }}</h2><small>{{ d.libelle_genre }}</small></div>{{ badge('','Désactivé') if not d.actif else badge('info','Par fichier') if d.genre == 'fichier' else badge(d.etat, d.libelle_etat) }}</header>
+{% if d.genre == 'simulateur' %}<p class="texte-alerte"><strong>Simulation :</strong> aucune empreinte réelle.</p>{% endif %}
+<dl class="fiche">{% if d.adresse_ip %}<div><dt>Adresse</dt><dd>{{ d.adresse_ip }}:{{ d.port }}</dd></div>{% endif %}<div><dt>Emplacement</dt><dd>{{ d.emplacement or '–' }}</dd></div><div><dt>Employés associés</dt><dd>{{ d.identifiants|length }}</dd></div><div><dt>Pointages reçus</dt><dd>{{ passages.get(d.id, 0) }}</dd></div><div><dt>Dernière synchronisation</dt><dd>{{ d.derniere_synchro|horodatage }}</dd></div></dl>
+{% if d.derniere_erreur %}<p class="texte-danger">{{ d.derniere_erreur }}</p>{% endif %}
+<div class="duo"><a class="btn btn-principal btn-petit" href="{{ url_for('admin.terminal_detail', numero=d.id) }}">{{ icone('settings') }} Gérer</a>{% if d.genre != 'fichier' and d.actif %}<form method="post" action="{{ url_for('admin.terminal_action', numero=d.id, geste='synchroniser') }}" data-attente>{{ jeton() }}<button class="btn btn-second btn-petit">{{ icone('refresh-cw') }} Synchroniser</button></form>{% endif %}</div></article>{% endfor %}</div>
+{% else %}<section class="carte">{% call vide('Aucun terminal','Ajoutez votre appareil, ou le simulateur pour essayer le double pointage.') %}<button class="btn btn-principal" data-bs-toggle="modal" data-bs-target="#m-terminal">Ajouter un terminal</button>{% endcall %}</section>{% endif %}
+{% endblock %}
+{% block modales %}{{ fenetre(genres) }}{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "components/macros.html" import entete, vide, pagination, modale, jeton, exporter %}{% from "admin/_demandes.html" import onglets, filtres %}{% from "admin/_activation.html" import fenetre_refus, boutons %}
+{% block titre %}Demandes d’activation{% endblock %}
+{% block contenu %}{% call entete('Demandes d’activation','Acceptez les personnes que vous reconnaissez, refusez les autres','user-plus') %}{% if demande %}<a class="btn btn-second" href="{{ url_for('admin.activations') }}">{{ icone('list') }} Toutes les demandes</a>{% endif %}{% endcall %}
+{% if sans_destinataire %}<div class="alerte danger">{{ icone('mail-warning') }}<span>Aucun administrateur réel ne peut recevoir les demandes par email : les comptes de démonstration ne reçoivent rien. Indiquez l’adresse à prévenir.</span><a class="btn btn-second btn-petit" href="{{ url_for('admin.settings', onglet='general') }}">Indiquer l’adresse</a></div>{% endif %}
+{% if not demande %}{{ onglets(compte, etat, etats) }}{{ filtres(departements, etat) }}{% endif %}
+<div id="liste">{% if page.items %}<div class="cartes demandes-comptes">{% for u in page.items %}{% set d = u.decisions[0] if u.decisions else none %}
+<article class="carte"><header>{{ avatar(u,'grand') }}<div class="demande-nom"><h2>{{ u.nom_complet }}</h2><small>{{ u.email }}</small></div></header>
+  <dl class="fiche"><div><dt>Téléphone</dt><dd>{{ u.telephone or '–' }}</dd></div><div><dt>Département</dt><dd>{{ u.profile.department.nom if u.profile.department else '–' }}</dd></div><div><dt>Inscription</dt><dd>{{ u.created_at|horodatage }}</dd></div><div><dt>Email</dt><dd>{{ badge('succes','Vérifié') if u.email_verified else badge('en_attente','Non vérifié') }}</dd></div>
+  {% if u.status != 'pending' and d %}<div><dt>Décision</dt><dd>{{ badge(d.decision, 'Acceptée' if d.decision == 'acceptee' else 'Refusée') }}<small>{{ d.admin_nom }}, {{ d.created_at|horodatage }}</small></dd></div>{% endif %}</dl>
+  {% if u.demande_refusee %}<p class="citation">{{ d.motif }}</p>{% elif u.status == 'pending' and not u.email_verified %}<p class="note">Vous pourrez accepter cette demande quand la personne aura saisi le code reçu par email.</p>{% endif %}
+  <div class="demande-boutons"><a class="btn btn-second btn-petit" href="{{ url_for('admin.employee_detail', numero=u.id) }}">{{ icone('eye') }} Consulter le profil</a>{{ boutons(u) }}</div></article>{% endfor %}</div>{{ pagination(page,'demande') }}
+{% else %}<section class="carte">{{ vide('Aucune demande','Les nouvelles inscriptions apparaîtront ici.' if etat == 'a_traiter' else 'Rien ne correspond à ces critères.') }}</section>{% endif %}</div>{% endblock %}
+{% block modales %}{{ fenetre_refus() }}{% endblock %}

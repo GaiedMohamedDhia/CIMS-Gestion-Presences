@@ -1,0 +1,3 @@
+<div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+{% for categorie, message in get_flashed_messages(with_categories=true) %}<template data-toast="{{ categorie }}">{{ message }}</template>{% endfor %}
+<noscript><div class="sans-js">Activez JavaScript pour utiliser l’application.</div></noscript>

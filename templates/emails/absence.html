@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Une absence a été enregistrée à votre nom. Vous pouvez la justifier depuis votre espace, avec un document si vous en avez un.') }}{{ fiche([('Employé', utilisateur.nom_complet), ('Date', absence.date|date_longue), ('Motif enregistré', absence.motif), ('Anomalie constatée', absence.anomalie), ('À justifier avant le', absence.limite_justification|date_longue if absence.limite_justification else '')]) }}{% endblock %}
+{% block bouton %}{{ bouton(adresse ~ lien, 'Justifier mon absence') }}{% endblock %}

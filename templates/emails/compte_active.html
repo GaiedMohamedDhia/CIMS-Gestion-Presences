@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Votre compte CIMS a été activé par l’administrateur. Vous pouvez maintenant accéder à votre espace personnel.') }}{{ fiche([('Identifiant', utilisateur.email), ('Matricule', utilisateur.profile.matricule)]) }}{% endblock %}
+{% block bouton %}{{ bouton(adresse ~ lien, 'Se connecter') }}{% endblock %}

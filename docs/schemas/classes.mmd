@@ -1,0 +1,216 @@
+classDiagram
+  direction TB
+  class User {
+    +email
+    +password_hash
+    +role
+    +status
+    +nom
+    +prenom
+    +avatar
+    +theme
+    +double_facteur
+    +session_version
+    +definir_mot_de_passe()
+    +verifier_mot_de_passe()
+  }
+  class EmployeeProfile {
+    +matricule
+    +poste
+    +date_embauche
+    +solde_annuel
+  }
+  class Department {
+    +nom
+    +code
+    +description
+    +archive
+    +effectif
+  }
+  class WorkSchedule {
+    +nom
+    +heure_debut
+    +heure_fin
+    +pause_minutes
+    +tolerance_minutes
+    +jours
+    +special
+    +minutes_attendues
+  }
+  class Attendance {
+    +date
+    +check_in
+    +check_out
+    +pause_minutes
+    +statut
+    +retard_minutes
+    +travail_minutes
+    +supp_minutes
+    +source
+    +motif
+  }
+  class Absence {
+    +date
+    +statut
+    +source
+    +explication
+    +fichier
+    +commentaire_admin
+  }
+  class Demande {
+    <<abstract>>
+    +motif
+    +fichier
+    +statut
+    +commentaire_admin
+    +decide_le
+  }
+  class Authorization {
+    +date
+    +heure_debut
+    +heure_fin
+    +duree_minutes
+  }
+  class LeaveRequest {
+    +date_debut
+    +date_fin
+    +jours
+  }
+  class LeaveType {
+    +nom
+    +deductible
+    +justificatif_requis
+  }
+  class Holiday {
+    +date
+    +nom
+    +annuel
+  }
+  class Notification {
+    +categorie
+    +titre
+    +message
+    +lien
+    +lu
+  }
+  class ActivityLog {
+    +acteur
+    +action
+    +detail
+    +resultat
+    +ip
+  }
+  class EmailLog {
+    +destinataire
+    +sujet
+    +modele
+    +statut
+    +erreur
+  }
+  class AccountDecision {
+    +decision
+    +motif
+    +admin_nom
+    +created_at
+  }
+  class Break {
+    +genre
+    +debut
+    +fin
+    +minutes
+    +remuneree
+    +statut
+  }
+  class BiometricDevice {
+    +nom
+    +genre
+    +adresse_ip
+    +etat
+    +derniere_synchro
+  }
+  class BiometricCredential {
+    +identifiant
+    +consentement_le
+  }
+  class AttendanceEvent {
+    +source
+    +instant
+    +sens
+  }
+  class AttendanceCheck {
+    +date
+    +app_arrivee
+    +bio_arrivee
+    +ecart_minutes
+    +statut
+    +motif
+  }
+  class AttendanceCorrection {
+    +geste
+    +avant
+    +apres
+    +motif
+  }
+  class AdminSignature {
+    +nom
+    +fonction
+    +fichier
+    +cachet
+    +autorisee_le
+  }
+  class SignedDocument {
+    +reference
+    +genre
+    +empreinte
+    +signe
+    +certificat
+  }
+  class LeaveDecision {
+    +decision
+    +motif
+    +admin_nom
+  }
+  class OtpCode { 
+    +motif
+    +empreinte
+    +essais
+    +expire_le
+    +consomme_le
+  }
+  class PasswordResetToken {
+    +empreinte
+    +usage
+    +expire_le
+    +utilise_le
+  }
+  class ApplicationSettings {
+    +cle
+    +valeur
+  }
+  User "1" *-- "1" EmployeeProfile
+  Department "0..1" o-- "*" EmployeeProfile
+  WorkSchedule "0..1" <-- "*" EmployeeProfile
+  WorkSchedule "0..1" <-- "*" Department
+  User "1" *-- "*" Attendance
+  User "1" *-- "*" Absence
+  User "1" *-- "*" Authorization
+  User "1" *-- "*" LeaveRequest
+  Demande <|-- Authorization
+  Demande <|-- LeaveRequest
+  LeaveType "1" <-- "*" LeaveRequest
+  User "1" *-- "*" Notification
+  User "1" *-- "*" AccountDecision
+  User "1" *-- "*" OtpCode
+  User "1" *-- "*" Break
+  User "1" *-- "*" AttendanceCheck
+  User "1" *-- "*" AttendanceCorrection
+  User "0..1" <-- "*" AttendanceEvent
+  BiometricDevice "0..1" <-- "*" AttendanceEvent
+  BiometricDevice "1" *-- "*" BiometricCredential
+  User "1" *-- "*" BiometricCredential
+  User "1" *-- "0..1" AdminSignature
+  User "0..1" <-- "*" SignedDocument
+  LeaveRequest "1" *-- "*" LeaveDecision
+  LeaveDecision --> "0..1" SignedDocument
+  User "1" *-- "*" PasswordResetToken
+  User "0..1" <-- "*" ActivityLog

@@ -1,0 +1,114 @@
+{% from "components/macros.html" import jeton %}
+<!DOCTYPE html>
+<html lang="fr" data-theme-pref="{{ theme }}" data-bs-theme="{{ 'dark' if theme == 'dark' else 'light' }}"{% if sidebar_reduite %} data-menu="reduit"{% endif %}>
+<head>
+  {% include "components/tete.html" %}
+  <title>{% block titre %}Accueil{% endblock %} · CIMS</title>
+  {% block styles %}{% endblock %}
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+{% set admin = current_user.est_admin %}
+<div class="appli">
+  <aside class="menu" id="menu" aria-label="Menu principal">
+    <a class="menu-logo" href="{{ url_for('commun.index') }}"><img src="{{ statique('images/logo-cims-carre.png') }}" width="46" height="46" alt="Logo du CIMS">
+      <span class="menu-texte"><strong>CIMS</strong><small>Gestion des présences</small></span></a>
+    <nav>
+      {% macro lien(point, texte, ic, nb=0, cle='') %}{% if accessible(point) %}
+      <a href="{{ url_for(point) }}" class="menu-lien{% if request.endpoint == point or request.endpoint in autres.get(point, ()) %} actif{% endif %}"{% if request.endpoint == point %} aria-current="page"{% endif %} title="{{ texte }}">{{ icone(ic) }}<span class="menu-texte">{{ texte }}</span>{% if nb or cle %}<span class="menu-nb"{% if cle %} data-nb="{{ cle }}"{% endif %}{% if not nb %} hidden{% endif %}>{{ nb }}</span>{% endif %}</a>
+      {% endif %}{% endmacro %}
+      {% set autres = {'admin.employees': ('admin.employee_detail','admin.employee_edit','admin.employee_add','admin.importer'), 'admin.administrateurs': ('admin.administrateur',), 'admin.verification': ('admin.verification_detail',), 'admin.terminaux': ('admin.terminal_detail',)} %}
+      {% if admin %}
+      <p class="menu-titre menu-texte">Pilotage</p>
+      {{ lien('admin.dashboard', 'Tableau de bord', 'layout-dashboard') }}
+      {{ lien('admin.reports', 'Rapports', 'chart-column') }}
+      {{ lien('admin.documents', 'Documents', 'file-check') }}
+      <p class="menu-titre menu-texte">Présences</p>
+      {{ lien('admin.presences', 'Présences', 'user-check') }}
+      {{ lien('admin.bulk_attendance', 'Pointage collectif', 'clipboard-check') }}
+      {{ lien('admin.verification', 'Vérification', 'scan-search', a_verifier) }}
+      {{ lien('admin.absences', 'Absences', 'user-x') }}
+      {{ lien('admin.pauses', 'Pauses', 'coffee') }}
+      {{ lien('admin.terminaux', 'Terminaux', 'fingerprint') }}
+      <p class="menu-titre menu-texte">Demandes</p>
+      {{ lien('admin.activations', 'Demandes d’activation', 'user-plus', activations, 'activations') }}
+      {{ lien('admin.authorizations', 'Autorisations', 'door-open') }}
+      {{ lien('admin.leaves', 'Congés', 'plane') }}
+      <p class="menu-titre menu-texte">Organisation</p>
+      {{ lien('admin.employees', 'Employés', 'users') }}
+      {{ lien('admin.administrateurs', 'Administrateurs', 'user-cog') }}
+      {{ lien('admin.departments', 'Départements', 'building-2') }}
+      {{ lien('admin.schedules', 'Horaires et fériés', 'calendar-clock') }}
+      <p class="menu-titre menu-texte">Système</p>
+      {{ lien('admin.signature', 'Ma signature', 'signature') }}
+      {{ lien('admin.emails', 'Emails', 'mail') }}
+      {{ lien('admin.audit', 'Journal d’audit', 'scroll-text') }}
+      {{ lien('admin.settings', 'Paramètres', 'settings') }}
+      {% else %}
+      <p class="menu-titre menu-texte">Mon espace</p>
+      {{ lien('employee.dashboard', 'Tableau de bord', 'layout-dashboard') }}
+      {{ lien('employee.presences', 'Mes présences', 'user-check') }}
+      {{ lien('employee.calendrier', 'Mon calendrier', 'calendar-days') }}
+      {{ lien('employee.mes_pauses', 'Mes pauses', 'coffee') }}
+      <p class="menu-titre menu-texte">Mes demandes</p>
+      {{ lien('employee.absences', 'Mes absences', 'user-x') }}
+      {{ lien('employee.authorizations', 'Autorisations', 'door-open') }}
+      {{ lien('employee.leaves', 'Congés', 'plane') }}
+      {{ lien('employee.documents', 'Mes documents', 'file-check') }}
+      <p class="menu-titre menu-texte">Compte</p>
+      {{ lien('commun.profil', 'Mon profil', 'circle-user') }}
+      {{ lien('commun.notifications', 'Notifications', 'bell', non_lues) }}
+      {% endif %}
+    </nav>
+  </aside>
+  <div class="voile" data-fermer-menu></div>
+
+  <div class="zone">
+    <header class="barre">
+      <button class="barre-bouton" id="basculer-menu" type="button" aria-label="Réduire ou ouvrir le menu" aria-controls="menu">{{ icone('panel-left') }}</button>
+      <div class="recherche" role="search">{{ icone('search') }}
+        <input type="search" id="recherche" placeholder="{{ 'Rechercher un employé, une page…' if admin else 'Rechercher une page…' }}" autocomplete="off" aria-label="Rechercher" aria-controls="recherche-liste" aria-expanded="false" role="combobox" aria-autocomplete="list">
+        <kbd>Ctrl K</kbd><div class="recherche-liste" id="recherche-liste" role="listbox" hidden></div></div>
+      <div class="barre-droite">
+        {% if MODE_DEMO %}<span class="demo" title="Les données affichées sont fictives">{{ icone('flask-conical') }}<span>Démonstration</span></span>{% endif %}
+        <button class="barre-bouton" type="button" data-theme-bascule aria-label="Changer de thème">{{ icone('moon', 'lune') }}{{ icone('sun', 'soleil') }}</button>
+        <div class="dropdown">
+          <button class="barre-bouton" type="button" id="cloche" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifications">{{ icone('bell') }}<span class="pastille" id="pastille"{% if not non_lues %} hidden{% endif %}>{{ non_lues if non_lues < 100 else '99+' }}</span></button>
+          <div class="dropdown-menu dropdown-menu-end notifs" aria-labelledby="cloche">
+            <div class="notifs-tete"><strong>Notifications</strong><button type="button" class="lien-bouton" id="tout-lire">Tout marquer comme lu</button></div>
+            <div id="notifs-liste"><p class="notifs-attente">Chargement…</p></div>
+            <a class="notifs-pied" href="{{ url_for('commun.notifications') }}">Voir l’historique</a></div>
+        </div>
+        <div class="dropdown">
+          <button class="compte" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">{{ avatar(current_user, 'moyen') }}
+            <span class="compte-texte"><strong>{{ current_user.nom_complet }}</strong><small>{{ current_user.libelle_role }}</small></span>{{ icone('chevron-down') }}</button>
+          <div class="dropdown-menu dropdown-menu-end compte-menu">
+            <div class="compte-tete">{{ avatar(current_user, 'grand') }}<div><strong>{{ current_user.nom_complet }}</strong><small>{{ current_user.email }}</small></div></div>
+            <a class="dropdown-item" href="{{ url_for('commun.profil') }}">{{ icone('circle-user') }} Mon profil</a>
+            <a class="dropdown-item" href="{{ url_for('commun.profil', onglet='informations') }}">{{ icone('pencil') }} Modifier mon profil</a>
+            <a class="dropdown-item" href="{{ url_for('admin.settings') if admin and accessible('admin.settings') else url_for('commun.profil', onglet='securite') }}">{{ icone('settings') }} Paramètres</a>
+            <a class="dropdown-item" href="{{ url_for('commun.notifications') }}">{{ icone('bell') }} Notifications{% if non_lues %}<span class="menu-nb">{{ non_lues }}</span>{% endif %}</a>
+            <button class="dropdown-item" type="button" data-theme-bascule>{{ icone('moon', 'lune') }}{{ icone('sun', 'soleil') }} <span data-theme-texte>Mode sombre</span></button>
+            <hr class="dropdown-divider">
+            <form method="post" action="{{ url_for('auth.logout') }}">{{ jeton() }}<button class="dropdown-item danger" type="submit">{{ icone('log-out') }} Déconnexion</button></form>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="contenu" id="contenu" tabindex="-1">{% block contenu %}{% endblock %}</main>
+    <footer class="pied"><span>{{ reglage('etablissement_nom') }}</span><span>CIMS – Gestion intelligente des présences · V3.0</span></footer>
+  </div>
+</div>
+
+<div class="modal fade" id="confirmation" tabindex="-1" aria-labelledby="confirmation-titre" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-sm-large">
+  <div class="modal-content"><div class="modal-body confirmation"><span class="confirmation-icone">{{ icone('triangle-alert') }}</span>
+    <h2 id="confirmation-titre">Confirmer</h2><p id="confirmation-texte"></p></div>
+    <div class="modal-footer"><button type="button" class="btn btn-second" data-bs-dismiss="modal">Annuler</button><button type="button" class="btn btn-principal" id="confirmation-oui">Confirmer</button></div></div></div></div>
+{% block modales %}{% endblock %}
+{% include "components/messages.html" %}
+<div class="progression" id="progression" aria-hidden="true"></div>
+<script src="{{ statique('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
+<script src="{{ statique('js/app.js') }}" defer data-icones="{{ statique('vendor/lucide/icones.svg') }}" id="script-app"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Votre absence du ' ~ absence.date|date_longue ~ ' n’est pas encore justifiée. Ajoutez une explication, et un justificatif si vous en avez un, depuis votre espace.') }}{{ fiche([('À justifier avant le', absence.limite_justification|date_longue if absence.limite_justification else '')]) }}{% endblock %}
+{% block bouton %}{{ bouton(adresse ~ lien, 'Justifier mon absence') }}{% endblock %}

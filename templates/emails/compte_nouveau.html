@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Une personne a créé un compte et confirmé son adresse email. Elle attend votre décision.') }}{{ fiche([('Nom', nouveau.nom_complet), ('Email', nouveau.email), ('Téléphone', nouveau.telephone), ('Département', nouveau.profile.department.nom if nouveau.profile.department else ''), ('Inscription', nouveau.created_at|horodatage)]) }}{{ p('Si vous ne la reconnaissez pas, refusez la demande en indiquant un motif.') }}{% endblock %}
+{% block bouton %}{{ bouton(adresse ~ lien, 'Examiner la demande') }}{% endblock %}

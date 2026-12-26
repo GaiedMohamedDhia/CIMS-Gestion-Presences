@@ -1,0 +1,17 @@
+{% extends "base_connexion.html" %}{% from "components/macros.html" import champ, mot_de_passe, jeton %}
+{% block corps %}
+<h2>Connexion</h2><p class="connexion-intro">Accédez à votre espace de travail.</p>
+{% if erreur %}<div class="alerte danger secoue" role="alert">{{ icone('circle-alert') }}<span>{{ erreur }}</span></div>{% endif %}
+<form method="post" data-valider data-attente novalidate>
+  {{ jeton() }}
+  {{ champ('email', 'Adresse email', email, 'email', 'mail', True, attrs='autocomplete="username" placeholder="prenom.nom@cims.tn" autofocus') }}
+  {{ mot_de_passe('password', 'Mot de passe') }}
+  <div class="connexion-ligne"><label class="case"><input type="checkbox" name="remember" value="1"> Se souvenir de moi</label>
+    <a href="{{ url_for('auth.mot_de_passe_oublie') }}">Mot de passe oublié ?</a></div>
+  <button class="btn btn-principal btn-large" type="submit">{{ icone('log-in') }} Se connecter</button>
+</form>
+{% if reglage('inscription_ouverte') %}<p class="connexion-bas">Pas encore de compte ? <a href="{{ url_for('auth.register') }}">Créer un compte employé</a></p>{% endif %}
+{% if MODE_DEMO %}<details class="connexion-demo"><summary>{{ icone('flask-conical') }} Comptes de démonstration</summary>
+  <p>Données fictives, usage local uniquement. Mot de passe commun : <code>admin123</code></p>
+  <div>{% for nom, adresse in [('Administrateur','admin@cims.tn'),('Fatima','fatima@cims.tn'),('Ali','ali@cims.tn'),('Leila','leila@cims.tn')] %}<button type="button" class="btn btn-second btn-petit" data-demo="{{ adresse }}">{{ nom }}</button>{% endfor %}</div></details>{% endif %}
+{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p(message) }}{{ fiche([('Date', presence.date|date_longue), ('Arrivée', presence.check_in|heure), ('Départ', presence.check_out|heure if presence.check_out else ''), ('Temps de travail', presence.travail_minutes|duree if presence.check_out else '')]) }}{% endblock %}

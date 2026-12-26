@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Votre compte ' ~ utilisateur.libelle_role|lower ~ ' vient d’être créé sur l’application de gestion des présences du CIMS.') }}{{ fiche([('Identifiant', utilisateur.email), ('Matricule', utilisateur.profile.matricule)]) }}{{ p('Choisissez votre mot de passe avec le bouton ci-dessous. Ce lien est personnel, utilisable une seule fois et valable 72 heures.') }}{% endblock %}
+{% block bouton %}{{ bouton(url, 'Choisir mon mot de passe') }}{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "components/macros.html" import entete, tri, pagination, vide, exporter, personne, jeton, choix %}
+{% block titre %}Employés{% endblock %}
+{% block contenu %}
+{% call entete('Gestion des employés', 'Comptes, affectations et historique du personnel', 'users') %}{{ exporter('admin.employees_export') }}<a class="btn btn-second" href="{{ url_for('admin.importer') }}">{{ icone('upload') }} Importer</a><a class="btn btn-principal" href="{{ url_for('admin.employee_add') }}">{{ icone('user-plus') }} Ajouter</a>{% endcall %}
+<form class="filtres" method="get" data-instantane="#liste">
+  <label class="recherche-champ grandit">{{ icone('search') }}<input class="form-control" type="search" name="search" value="{{ request.args.search or '' }}" placeholder="Nom, email, matricule ou poste" aria-label="Rechercher un employé"></label>
+  <select class="form-select" name="departement" aria-label="Département"><option value="">Tous les départements</option>{% for d in departements %}<option value="{{ d.id }}"{% if request.args.departement == d.id|string %} selected{% endif %}>{{ d.nom }}</option>{% endfor %}</select>
+  <select class="form-select" name="statut" aria-label="Statut"><option value="">Sauf archivés</option><option value="tous"{% if request.args.statut == 'tous' %} selected{% endif %}>Tous les statuts</option>{% for k, t in statuts.items() %}<option value="{{ k }}"{% if request.args.statut == k %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  <select class="form-select" name="genre" aria-label="Genre"><option value="">Tous les genres</option>{% for g in ('Homme','Femme') %}<option{% if request.args.genre == g %} selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+</form>
+<div id="liste">
+<form id="groupe" class="barre-groupe" method="post" action="{{ url_for('admin.employees_actions') }}" data-confirm="Appliquer cette action à tous les comptes sélectionnés ?" hidden>{{ jeton() }}<span><strong data-nb>0</strong> sélectionné(s)</span>
+  <select class="form-select" name="geste" aria-label="Action groupée"><option value="active">Activer</option><option value="disabled">Désactiver</option><option value="suspended">Suspendre</option><option value="archived">Archiver</option><option value="departement">Affecter au département</option></select>
+  <select class="form-select" name="department_id" aria-label="Département d’affectation" data-si-geste="departement" hidden>{% for d in departements %}<option value="{{ d.id }}">{{ d.nom }}</option>{% endfor %}</select>
+  <button class="btn btn-principal btn-petit" type="submit">Appliquer</button></form>
+<section class="carte sans-marge">
+{% if page.items %}<div class="tableau"><table><thead><tr><th class="etroit"><input type="checkbox" data-tout="ids" aria-label="Tout sélectionner"></th>{{ tri('nom','Employé','nom') }}{{ tri('matricule','Matricule','nom') }}{{ tri('departement','Département','nom') }}<th>Statut</th>{{ tri('connexion','Dernière connexion','nom') }}<th class="etroit"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+{% for u in page.items %}<tr><td><input type="checkbox" name="ids" value="{{ u.id }}" form="groupe" aria-label="Sélectionner {{ u.nom_complet }}"{% if u.id == current_user.id %} disabled{% endif %}></td>
+  <td>{{ personne(u, u.email, url_for('admin.employee_detail', numero=u.id)) }}</td><td class="chiffre">{{ u.profile.matricule }}</td>
+  <td>{{ u.profile.department.nom if u.profile.department else '–' }}<small>{{ u.profile.poste }}</small></td><td>{{ badge(u.cle_statut, u.libelle_statut) }}</td><td>{{ u.last_login|horodatage }}</td>
+  <td><div class="dropdown"><button class="barre-bouton" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions pour {{ u.nom_complet }}">{{ icone('ellipsis-vertical') }}</button><div class="dropdown-menu dropdown-menu-end">
+    <a class="dropdown-item" href="{{ url_for('admin.employee_detail', numero=u.id) }}">{{ icone('eye') }} Consulter</a><a class="dropdown-item" href="{{ url_for('admin.employee_edit', numero=u.id) }}">{{ icone('pencil') }} Modifier</a>
+    {% if u.id != current_user.id %}<hr class="dropdown-divider">
+    {% if u.status == 'pending' and u.email_verified %}<a class="dropdown-item" href="{{ url_for('admin.activations', demande=u.id) }}">{{ icone('user-check') }} Examiner la demande</a>{% else %}
+    {% for s, t, ic, ok in [('active','Activer' if u.status == 'pending' else 'Réactiver','user-check',u.status != 'active'),('disabled','Désactiver','user-x',u.cle_statut in ('active','suspended')),('suspended','Suspendre','pause',u.status == 'active'),('archived','Archiver','archive',u.status != 'archived')] if ok %}
+    <form method="post" action="{{ url_for('admin.employee_statut', numero=u.id) }}" data-confirm="{{ t }} le compte de {{ u.nom_complet }} ?{% if s == 'archived' %} Son historique est conservé.{% endif %}{% if s == 'active' and not u.email_verified %} Son adresse email n’est pas vérifiée : l’activer revient à vous en porter garant.{% endif %}">{{ jeton() }}<input type="hidden" name="statut" value="{{ s }}"><button class="dropdown-item{% if s != 'active' %} danger{% endif %}" type="submit">{{ icone(ic) }} {{ t }}</button></form>{% endfor %}{% endif %}{% endif %}</div></div></td></tr>{% endfor %}
+</tbody></table></div>{{ pagination(page, 'compte') }}
+{% else %}{% call vide('Aucun employé trouvé', 'Modifiez vos filtres ou ajoutez un compte.') %}<a class="btn btn-principal" href="{{ url_for('admin.employee_add') }}">Ajouter un employé</a>{% endcall %}{% endif %}</section></div>
+{% endblock %}

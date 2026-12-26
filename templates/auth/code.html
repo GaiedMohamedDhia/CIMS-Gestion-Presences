@@ -1,0 +1,19 @@
+{% extends "base_auth.html" %}{% from "components/macros.html" import jeton %}{% block titre %}{{ titre }}{% endblock %}
+{% block accroche %}Une étape de plus, et c’est à vous.{% endblock %}
+{% block description %}Le code arrive par email. Il ne vit que quelques minutes et ne sert qu’une seule fois : même intercepté plus tard, il ne vaut plus rien.{% endblock %}
+{% block corps %}
+<h1>{{ titre }}</h1>
+<p class="acces-intro">{% if echec_envoi %}Le code n’est pas parti. Corrigez la cause, puis renvoyez-le.{% elif sans_code %}Aucun code valable en attente. Demandez un envoi.{% else %}{{ intro }}{% endif %}</p>
+{% if echec_envoi %}<div class="alerte danger" role="alert">{{ icone('mail-warning') }}<span><strong>Aucun code envoyé.</strong> {{ echec_envoi }}</span></div>
+{% elif compte_demo and not sans_code %}<div class="alerte info">{{ icone('flask-conical') }}<span>Compte de démonstration : rien n’est envoyé. Le code est visible dans Administration → Emails.</span></div>
+{% elif not sans_code and not MODE_TEST_EMAIL %}<div class="alerte info">{{ icone('mail') }}<span>Code envoyé à <strong>{{ adresse }}</strong>. Valable {{ minutes }} minutes. Rien reçu ? Regardez dans les courriers indésirables.</span></div>{% endif %}
+{% if erreur %}<div class="alerte danger secoue" role="alert">{{ icone('circle-alert') }}<span>{{ erreur }}</span></div>{% endif %}
+<form method="post" data-attente>{{ jeton() }}
+  <p class="code-titre" id="code-titre">Code à {{ longueur }} chiffres</p>
+  <div class="code-cases" data-code role="group" aria-labelledby="code-titre">{% for n in range(1, longueur + 1) %}<input type="text" inputmode="numeric" autocomplete="{{ 'one-time-code' if n == 1 else 'off' }}" aria-label="Chiffre {{ n }}">{% endfor %}</div>
+  <input type="hidden" name="code" id="code">
+  <button class="btn btn-principal btn-large" type="submit">{{ icone('check') }} Valider le code</button>
+</form>
+<form method="post" action="{{ url_for('auth.renvoyer_code') }}" class="code-renvoi" data-attente>{{ jeton() }}<input type="hidden" name="motif" value="{{ motif }}">
+  <button class="btn btn-lien btn-large" type="submit" data-renvoi="{{ attente_renvoi }}">{{ icone('refresh-cw') }} <span data-renvoi-libelle>{{ 'Envoyer un nouveau code' if sans_code else 'Renvoyer le code' }}</span></button></form>
+<p class="acces-bas"><a href="{{ retour }}">{{ libelle_retour }}</a></p>{% endblock %}

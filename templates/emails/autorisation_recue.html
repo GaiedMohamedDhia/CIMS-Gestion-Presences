@@ -1,0 +1,3 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Une demande d’autorisation de sortie attend votre décision.') }}{{ fiche([('Employé', demandeur.nom_complet), ('Date', demande.date|date_longue), ('Horaire', demande.heure_debut|heure ~ ' – ' ~ demande.heure_fin|heure)]) }}{% endblock %}

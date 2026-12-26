@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Votre demande de création de compte CIMS a été refusée par l’administrateur.') }}{{ fiche([('Motif du refus', motif)]) }}{{ p('Si vous pensez qu’il s’agit d’une erreur, adressez-vous à votre service.') }}{% endblock %}
+{% block bouton %}{% endblock %}

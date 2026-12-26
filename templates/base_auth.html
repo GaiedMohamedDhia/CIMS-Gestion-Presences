@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme-pref="{{ theme }}" data-bs-theme="{{ 'dark' if theme == 'dark' else 'light' }}">
+<head>{% include "components/tete.html" %}<title>{% block titre %}Connexion{% endblock %} · CIMS</title></head>
+<body class="acces-page">
+<a class="evitement" href="#contenu">Aller au formulaire</a>
+<div class="acces">
+  <section class="acces-vitrine">
+    <a class="acces-marque" href="{{ url_for('auth.login') }}" aria-label="CIMS, retour à la connexion">
+      <img src="{{ statique('images/logo-cims-carre.png') }}" alt="CIMS – Centre Informatique du Ministère de la Santé" width="104" height="104">
+      <span><span class="acces-nom">CIMS</span><span class="acces-signature">Gestion des présences</span></span>
+    </a>
+    <div class="acces-texte"><p class="acces-accroche">{% block accroche %}Gestion intelligente des présences{% endblock %}</p>
+      <p class="acces-description">{% block description %}Pointage, absences, autorisations et congés : tout le suivi du personnel, au même endroit.{% endblock %}</p></div>
+    {% include "components/illustration.svg" %}
+    <p class="acces-projet">{{ reglage('etablissement_nom') }}</p>
+  </section>
+  <main class="acces-volet" id="contenu">
+    <button class="barre-bouton acces-theme" type="button" data-theme-bascule aria-label="Changer de thème">{{ icone('moon', 'lune') }}{{ icone('sun', 'soleil') }}</button>
+    <div class="acces-boite">{% block corps %}{% endblock %}
+      {% if MODE_TEST_EMAIL %}<p class="acces-test">{{ icone('mail-warning') }}<span>Mode de test des emails : les codes s’affichent dans Administration → Emails, rien n’est envoyé.</span></p>{% endif %}</div>
+  </main>
+</div>
+{% include "components/messages.html" %}
+<script src="{{ statique('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
+<script src="{{ statique('js/app.js') }}" defer data-icones="{{ statique('vendor/lucide/icones.svg') }}" id="script-app"></script>
+</body></html>

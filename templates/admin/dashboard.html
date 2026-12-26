@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% from "components/macros.html" import entete, carte_stat, vide %}
+{% block titre %}Tableau de bord{% endblock %}
+{% macro vif(cle, valeur) %}<b data-direct="{{ cle }}">{{ valeur }}</b>{% endmacro %}
+{% block contenu %}
+<section class="heros"><div><p>{{ aujourdhui|date_longue|capitalize }}</p><h1>Bonjour {{ current_user.prenom or current_user.nom }}</h1>
+  <span>{% if jour.total %}{{ jour.presents }} personne{{ 's' if jour.presents > 1 }} sur {{ jour.total }} {{ 'ont' if jour.presents > 1 else 'a' }} pointé aujourd’hui.{% else %}Ajoutez vos premiers employés pour commencer le suivi.{% endif %}</span></div>
+  <div class="heros-actions"><a class="btn btn-clair" href="{{ url_for('admin.bulk_attendance') }}">{{ icone('clipboard-check') }} Pointage collectif</a><a class="btn btn-verre" href="{{ url_for('admin.employee_add') }}">{{ icone('user-plus') }} Ajouter un employé</a></div></section>
+
+{% if attente.comptes %}<div class="alerte info" role="status">{{ icone('user-plus') }}<span><strong>{{ attente.comptes }} demande{{ 's' if attente.comptes > 1 }} d’activation</strong> en attente de votre décision.</span><a class="btn btn-principal btn-petit" href="{{ url_for('admin.activations') }}">Examiner</a></div>{% endif %}
+<div class="stats">
+  {{ carte_stat('Employés actifs', vif('total', jour.total), 'users', 'bleu', lien=url_for('admin.employees')) }}
+  {{ carte_stat('Présents aujourd’hui', vif('presents', jour.presents), 'user-check', 'vert', 'arrivée enregistrée', url_for('admin.presences')) }}
+  {{ carte_stat('Absents', vif('absents', jour.absents), 'user-x', 'rouge', lien=url_for('admin.presences', statut='absent')) }}
+  {{ carte_stat('En retard', vif('retards', jour.retards), 'alarm-clock', 'ambre', lien=url_for('admin.presences', statut='en_retard')) }}
+  {{ carte_stat('Au travail', vif('au_travail', jour.au_travail - jour.en_pause), 'briefcase', 'vert', 'hors pause') }}
+  {{ carte_stat('En pause', vif('en_pause', jour.en_pause), 'coffee', 'turquoise', lien=url_for('admin.pauses')) }}
+  {{ carte_stat('En congé', vif('en_conge', jour.en_conge), 'plane', 'turquoise', lien=url_for('admin.presences', statut='conge')) }}
+  {{ carte_stat('Demandes en attente', attente.autorisations + attente.conges, 'inbox', 'ambre', attente.conges ~ ' congé(s), ' ~ attente.autorisations ~ ' sortie(s)', url_for('admin.leaves')) }}
+  {{ carte_stat('Comptes à activer', attente.comptes, 'user-plus', 'ambre', lien=url_for('admin.activations')) }}
+  {{ carte_stat('Taux de présence du jour', (jour.taux|string|replace('.', ',') ~ ' %') if jour.taux is not none else '–', 'gauge', 'bleu') }}
+  {{ carte_stat('Justifications à traiter', attente.absences, 'file-check', 'ambre', lien=url_for('admin.absences', statut='en_attente')) }}
+  {{ carte_stat('Rapports signés', controle.rapports_signes, 'signature', 'bleu', lien=url_for('admin.documents', signe='1')) }}
+</div>
+<div class="grille-moitie" id="direct" data-url="/api/admin/direct">
+<section class="carte"><header><h2>Pauses en cours</h2><small>Actualisé à <span data-heure>{{ maintenant|heure }}</span></small></header><div data-pauses></div></section>
+<section class="carte"><header><h2>Derniers mouvements</h2><a href="{{ url_for('admin.presences') }}">Tout voir</a></header><ul class="liste-simple" data-mouvements></ul></section></div>
+
+<form class="filtres" method="get" data-auto>
+  <div class="segment" role="group" aria-label="Période rapide"><button type="button" data-periode="semaine">Semaine</button><button type="button" data-periode="mois">Mois</button><button type="button" data-periode="annee">Année</button></div>
+  <label>Du <input class="form-control" type="date" name="debut" value="{{ debut }}"></label><label>au <input class="form-control" type="date" name="fin" value="{{ fin }}"></label>
+  <label class="grandit"><span class="visually-hidden">Département</span><select class="form-select" name="departement"><option value="">Tous les départements</option>{% for d in departements %}<option value="{{ d.id }}"{% if d.id == departement %} selected{% endif %}>{{ d.nom }}</option>{% endfor %}</select></label>
+</form>
+
+<div class="mini-stats" aria-label="Vérification des présences">
+  {% for n, v, l in [('Présences confirmées',controle.confirmees,''),('À vérifier',controle.a_verifier,url_for('admin.verification',vue='a_traiter')),('Sans passage au terminal',controle.sans_terminal,url_for('admin.verification',vue='a_traiter')),('Anomalies',controle.anomalies,url_for('admin.verification',vue='a_traiter')),('Absences confirmées',controle.absences_confirmees,url_for('admin.absences')),('À justifier',controle.a_justifier,url_for('admin.absences',statut='a_justifier')),('Justifiées',controle.justifiees,url_for('admin.absences',statut='justifiee')),('Non justifiées',controle.non_justifiees,url_for('admin.absences',statut='non_justifiee')),('Rapports d’absence signés',controle.rapports_absence,url_for('admin.documents',genre='absence',signe='1'))] %}<div><span>{% if l %}<a href="{{ l }}">{{ n }}</a>{% else %}{{ n }}{% endif %}</span><strong>{{ v }}</strong></div>{% endfor %}
+</div>
+<div class="mini-stats">
+  <div><span>Jours pointés</span><strong>{{ stats.presences }}</strong></div><div><span>Heures travaillées</span><strong>{{ stats.travail|duree }}</strong></div><div><span>Heures supplémentaires</span><strong>{{ stats.supp|duree }}</strong></div><div><span>Retards</span><strong>{{ stats.retards }}</strong></div><div><span>Taux de présence</span><strong>{{ (stats.taux|string|replace('.', ',') ~ ' %') if stats.taux is not none else '–' }}</strong></div>
+</div>
+
+<div class="grille-graphes" id="graphiques" data-url="/api/admin/statistiques" data-debut="{{ debut }}" data-fin="{{ fin }}" data-departement="{{ departement or '' }}">
+  <section class="carte large"><header><h2>Présences de la période</h2><small data-pas></small></header><div class="graphe"><canvas id="g-periode"></canvas></div></section>
+  <section class="carte"><header><h2>Répartition</h2></header><div class="graphe"><canvas id="g-repartition"></canvas></div></section>
+  <section class="carte large"><header><h2>Présences par mois</h2><small>12 derniers mois</small></header><div class="graphe"><canvas id="g-mois"></canvas></div></section>
+  <section class="carte"><header><h2>Taux de présence par département</h2></header><div class="graphe"><canvas id="g-departements"></canvas></div></section>
+  <section class="carte pleine"><header><h2>Évolution des retards</h2><small data-pas></small></header><div class="graphe bas"><canvas id="g-retards"></canvas></div></section>
+</div>
+<div class="grille-graphes">
+  <section class="carte large"><header><h2>Calendrier</h2><small>Congés et jours fériés</small></header><div class="calendrier" data-calendrier="/api/calendrier"></div></section>
+  <section class="carte"><header><h2>Activités récentes</h2><a href="{{ url_for('admin.audit') }}">Tout voir</a></header>
+    {% if activites %}<ul class="fil">{% for a in activites %}<li class="{{ 'echec' if a.resultat == 'echec' }}"><strong>{{ ACTIONS[a.action] }}</strong><span>{{ a.detail|lisible }}</span><small>{{ a.acteur.split(' (')[0] }} · {{ a.created_at|horodatage }}</small></li>{% endfor %}</ul>
+    {% else %}{{ vide('Aucune activité') }}{% endif %}</section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ statique('js/direct.js') }}" defer></script><script src="{{ statique('vendor/chartjs/chart.umd.js') }}" defer></script><script src="{{ statique('js/graphiques.js') }}" defer></script>
+<script src="{{ statique('vendor/fullcalendar/index.global.min.js') }}" defer></script><script src="{{ statique('vendor/fullcalendar/fr.global.min.js') }}" defer></script><script src="{{ statique('js/calendrier.js') }}" defer></script>{% endblock %}

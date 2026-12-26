@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% from "components/macros.html" import entete %}{% block titre %}Mon calendrier{% endblock %}
+{% block contenu %}{{ entete('Mon calendrier','Présences, absences, congés, sorties et jours fériés','calendar-days') }}<section class="carte"><div class="calendrier" data-calendrier="/api/calendrier"></div></section>{% endblock %}
+{% block scripts %}<script src="{{ statique('vendor/fullcalendar/index.global.min.js') }}" defer></script><script src="{{ statique('vendor/fullcalendar/fr.global.min.js') }}" defer></script><script src="{{ statique('js/calendrier.js') }}" defer></script>{% endblock %}

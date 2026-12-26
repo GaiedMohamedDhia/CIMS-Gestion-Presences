@@ -1,0 +1,27 @@
+flowchart TB
+  N["Navigateur<br/>HTML, CSS, JavaScript locaux"]
+  subgraph F ["Application Flask (serveur Waitress)"]
+    direction TB
+    S["Contrôles communs<br/>session, rôle, CSRF, limitation, en-têtes"]
+    subgraph R ["Vues"]
+      direction LR
+      R1[auth] ~~~ R2[admin] ~~~ R3[employee] ~~~ R4[api] ~~~ R5[commun]
+    end
+    subgraph M ["Services"]
+      direction LR
+      M1[présences] ~~~ M2[absences] ~~~ M3[demandes] ~~~ M4[rapports] ~~~ M5[courriels] ~~~ M7[contrôle et terminaux] ~~~ M8[documents signés] ~~~ M6[sauvegardes]
+    end
+    O["Modèles SQLAlchemy"]
+    T["Planificateur<br/>toutes les 5 minutes"]
+  end
+  D[("SQLite<br/>instance/gestion_presences.db")]
+  K["private_uploads<br/>photos, justificatifs, documents"]
+  B["backups<br/>archives ZIP"]
+  X["Serveur SMTP<br/>facultatif"]
+  Z["Terminal biométrique<br/>SDK ou fichier"]
+  Z -.-> M
+  N -->|HTTP| S --> R --> M --> O --> D
+  T --> M
+  M --> K
+  M --> B
+  M -.-> X

@@ -1,0 +1,118 @@
+{% macro entete(titre, sous='', ic='') -%}
+<div class="page-tete">
+  <div class="page-titre">{% if ic %}<span class="page-icone">{{ icone(ic) }}</span>{% endif %}
+    <div><h1>{{ titre }}</h1>{% if sous %}<p>{{ sous }}</p>{% endif %}</div></div>
+  <div class="page-actions">{{ caller() if caller else '' }}</div>
+</div>
+{%- endmacro %}
+
+{% macro carte_stat(libelle, valeur, ic, ton='bleu', detail='', lien='') -%}
+<{{ 'a href="' ~ lien ~ '"' if lien else 'div' }} class="stat ton-{{ ton }}">
+  <span class="stat-icone">{{ icone(ic) }}</span>
+  <span class="stat-texte"><span class="stat-libelle">{{ libelle }}</span><strong class="stat-valeur">{{ valeur }}</strong>
+  {% if detail %}<span class="stat-detail">{{ detail }}</span>{% endif %}</span>
+</{{ 'a' if lien else 'div' }}>
+{%- endmacro %}
+
+{% macro champ(nom, libelle, valeur='', type='text', ic='', requis=False, aide='', attrs='', id='') -%}
+<div class="champ">
+  <label for="{{ id or nom }}">{{ libelle }}{% if requis %} <span class="requis" aria-hidden="true">*</span>{% endif %}</label>
+  <div class="champ-boite{% if ic %} avec-icone{% endif %}">{% if ic %}{{ icone(ic) }}{% endif %}
+    <input class="form-control" type="{{ type }}" id="{{ id or nom }}" name="{{ nom }}" value="{{ valeur if valeur is not none else '' }}"{% if requis %} required{% endif %} {{ attrs|safe }}></div>
+  <small class="champ-erreur" data-erreur></small>
+  {% if aide %}<small class="champ-aide">{{ aide }}</small>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro mot_de_passe(nom, libelle, auto='current-password', attrs='', ic='lock') -%}
+<div class="champ">
+  <label for="{{ nom }}">{{ libelle }} <span class="requis" aria-hidden="true">*</span></label>
+  <div class="champ-boite avec-icone">{{ icone(ic) }}
+    <input class="form-control" type="password" id="{{ nom }}" name="{{ nom }}" autocomplete="{{ auto }}" maxlength="128" required {{ attrs|safe }}>
+    <button type="button" class="voir-mdp" data-voir-mdp="{{ nom }}" aria-label="Afficher le mot de passe" aria-pressed="false">{{ icone('eye', 'oeil') }}{{ icone('eye-off', 'oeil-barre') }}</button></div>
+  <small class="champ-erreur" data-erreur></small>
+</div>
+{%- endmacro %}
+
+{% macro robustesse() -%}
+<div class="robustesse" data-robustesse="password"><div class="robustesse-barre"><span></span><span></span><span></span><span></span></div>
+  <p>Robustesse : <strong data-niveau>–</strong></p>
+  <ul>{% for cle, texte in [('longueur','10 caractères'),('minuscule','une minuscule'),('majuscule','une majuscule'),('chiffre','un chiffre'),('special','un caractère spécial')] %}
+    <li data-regle="{{ cle }}">{{ icone('check') }}{{ texte }}</li>{% endfor %}</ul></div>
+{%- endmacro %}
+
+{% macro choix(nom, libelle, options, valeur='', requis=False, vide='', attrs='', aide='') -%}
+<div class="champ"><label for="{{ nom }}">{{ libelle }}{% if requis %} <span class="requis" aria-hidden="true">*</span>{% endif %}</label>
+  <select class="form-select" id="{{ nom }}" name="{{ nom }}"{% if requis %} required{% endif %} {{ attrs|safe }}>
+    {% if vide %}<option value="">{{ vide }}</option>{% endif %}
+    {% for cle, texte in options %}<option value="{{ cle }}"{% if cle|string == valeur|string %} selected{% endif %}>{{ texte }}</option>{% endfor %}
+  </select><small class="champ-erreur" data-erreur></small>{% if aide %}<small class="champ-aide">{{ aide }}</small>{% endif %}</div>
+{%- endmacro %}
+
+{% macro bascule(nom, libelle, actif, aide='', valeur='1') -%}
+<label class="bascule"><span><strong>{{ libelle }}</strong>{% if aide %}<small>{{ aide }}</small>{% endif %}</span>
+  <input type="checkbox" role="switch" name="{{ nom }}" value="{{ valeur }}"{% if actif %} checked{% endif %}><i aria-hidden="true"></i></label>
+{%- endmacro %}
+
+{% macro tri(cle, libelle, defaut='', sens='asc') -%}
+{% set courant = request.args.get('tri', defaut) == cle %}{% set ordre = request.args.get('ordre', sens) %}
+<th scope="col"{% if courant %} aria-sort="{{ 'descending' if ordre == 'desc' else 'ascending' }}"{% endif %}><a class="tri{% if courant %} actif{% endif %}" href="{{ url_page(tri=cle, ordre='asc' if courant and ordre == 'desc' else 'desc' if courant else 'asc', page=1) }}">{{ libelle }}{{ icone(('arrow-down' if ordre == 'desc' else 'arrow-up') if courant else 'chevrons-up-down') }}</a></th>
+{%- endmacro %}
+
+{% macro pagination(page, nom='élément') -%}
+<nav class="pagination-cims" aria-label="Pagination">
+  <span>{{ page.total }} {{ nom }}{{ 's' if page.total > 1 and nom[-1] != 's' }}{% if page.pages > 1 %} · page {{ page.page }} sur {{ page.pages }}{% endif %}</span>
+  {% if page.pages > 1 %}<ul>
+    <li><a class="{{ '' if page.has_prev else 'inactif' }}" {% if page.has_prev %}href="{{ url_page(page=page.prev_num) }}"{% endif %} aria-label="Page précédente">{{ icone('chevron-left') }}</a></li>
+    {% for n in page.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}<li>{% if n %}<a href="{{ url_page(page=n) }}"{% if n == page.page %} class="courante" aria-current="page"{% endif %}>{{ n }}</a>{% else %}<span>…</span>{% endif %}</li>{% endfor %}
+    <li><a class="{{ '' if page.has_next else 'inactif' }}" {% if page.has_next %}href="{{ url_page(page=page.next_num) }}"{% endif %} aria-label="Page suivante">{{ icone('chevron-right') }}</a></li>
+  </ul>{% endif %}
+</nav>
+{%- endmacro %}
+
+{% macro vide(titre, texte='', ic='inbox') -%}
+<div class="vide">
+  <svg viewBox="0 0 220 120" class="vide-dessin" aria-hidden="true"><ellipse cx="110" cy="106" rx="78" ry="8" class="v1"/><rect x="58" y="22" width="104" height="76" rx="12" class="v2"/><path d="M58 40h104" class="v3"/><circle cx="70" cy="31" r="3" class="v4"/><circle cx="80" cy="31" r="3" class="v4"/><path d="M74 70h16l7-15 11 30 9-20 5 5h24" class="v5"/><circle cx="172" cy="28" r="12" class="v6"/><path d="M167 28h10M172 23v10" class="v7"/></svg>
+  <h3>{{ titre }}</h3>{% if texte %}<p>{{ texte }}</p>{% endif %}{{ caller() if caller else '' }}
+</div>
+{%- endmacro %}
+
+{% macro exporter(point) -%}
+<div class="dropdown"><button class="btn btn-second" data-bs-toggle="dropdown" type="button" aria-expanded="false">{{ icone('download') }} Exporter</button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    {% for f, nom, ic in [('pdf','PDF','file-text'),('xlsx','Excel','file-spreadsheet'),('csv','CSV','table')] %}
+    <li><a class="dropdown-item" href="{{ url_for(point, format_=f, **request.args.to_dict()) }}" download>{{ icone(ic) }} {{ nom }}</a></li>{% endfor %}</ul></div>
+{%- endmacro %}
+
+{% macro modale(id, titre, action='', ic='', fichier=False, large=False, bouton='Enregistrer', ton='principal') -%}
+<div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-t" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable{% if large %} modal-lg{% endif %}">
+  <form class="modal-content" method="post" action="{{ action }}" data-valider {% if fichier %}enctype="multipart/form-data"{% endif %}>
+    <div class="modal-header">{% if ic %}<span class="page-icone petite">{{ icone(ic) }}</span>{% endif %}<h2 class="modal-title" id="{{ id }}-t">{{ titre }}</h2>
+      <button type="button" class="fermer" data-bs-dismiss="modal" aria-label="Fermer">{{ icone('x') }}</button></div>
+    <div class="modal-body"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{{ caller() }}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-second" data-bs-dismiss="modal">Annuler</button>
+      <button type="submit" class="btn btn-{{ ton }}">{{ bouton }}</button></div>
+  </form></div></div>
+{%- endmacro %}
+
+{% macro depot(nom='fichier', libelle='Justificatif', aide='PDF, JPG, PNG ou WebP – 5 Mo maximum', accept='.pdf,.jpg,.jpeg,.png,.webp', requis=False) -%}
+<div class="champ"><span class="champ-titre">{{ libelle }}</span>
+  <label class="depot">{{ icone('upload') }}<span data-nom-fichier>Choisir un fichier ou le déposer ici</span><small>{{ aide }}</small>
+    <input type="file" name="{{ nom }}" accept="{{ accept }}"{% if requis %} required{% endif %} data-max="5"></label>
+  <small class="champ-erreur" data-erreur></small></div>
+{%- endmacro %}
+
+{% macro personne(u, detail='', lien='') -%}
+<span class="personne">{{ avatar(u) }}<span>{% if lien %}<a href="{{ lien }}">{{ u.nom_complet }}</a>{% else %}<strong>{{ u.nom_complet }}</strong>{% endif %}{% if detail %}<small>{{ detail }}</small>{% endif %}</span></span>
+{%- endmacro %}
+
+{% macro texte_long(nom, libelle, requis=False, aide='', attrs='maxlength="500"', lignes=3) -%}
+<div class="champ"><label for="{{ nom }}">{{ libelle }}{% if requis %} <span class="requis" aria-hidden="true">*</span>{% endif %}</label>
+  <textarea class="form-control" id="{{ nom }}" name="{{ nom }}" rows="{{ lignes }}"{% if requis %} required{% endif %} {{ attrs|safe }}></textarea><small class="champ-erreur" data-erreur></small>{% if aide %}<small class="champ-aide">{{ aide }}</small>{% endif %}</div>
+{%- endmacro %}
+
+{% macro lien_pdf(d, admin=False, texte='Rapport PDF') -%}
+{% if d %}<a class="piece" href="{{ url_for('admin.document' if admin else 'commun.document', numero=d.id) }}" download title="{{ d.reference }}">{{ icone('file-text') }} {{ texte }}{% if not d.signe %} (non signé){% endif %}</a>{% endif %}
+{%- endmacro %}
+
+{% macro jeton() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}

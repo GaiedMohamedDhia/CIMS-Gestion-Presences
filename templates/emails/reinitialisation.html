@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Une réinitialisation de votre mot de passe a été demandée.') }}{{ p('Ce lien est valable 30 minutes et utilisable une seule fois. Si vous n’avez rien demandé, ignorez ce message : votre mot de passe reste inchangé.') }}{% endblock %}
+{% block bouton %}{{ bouton(url, 'Choisir un nouveau mot de passe') }}{% endblock %}

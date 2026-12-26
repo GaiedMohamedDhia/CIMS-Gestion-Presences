@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Voici la synthèse pour la période : ' ~ rapport.periode ~ '.') }}{{ fiche(rapport.stats) }}{% endblock %}
+{% block bouton %}{{ bouton(adresse ~ lien, 'Consulter le rapport') }}{% endblock %}

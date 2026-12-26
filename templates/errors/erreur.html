@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme-pref="{{ theme|default('auto') }}" data-bs-theme="light">
+<head>{% include "components/tete.html" %}<title>{{ titre }} · CIMS</title></head>
+<body class="erreur-page"><main class="erreur-boite"><img src="{{ statique('images/logo-cims-carre.png') }}" alt="CIMS" width="84" height="84">
+<p class="erreur-code">{{ code }}</p><h1>{{ titre }}</h1><p>{{ message }}</p><a class="btn btn-principal" href="{{ url_for('commun.index') }}">{{ icone('house') }} Retour à l’accueil</a></main></body></html>

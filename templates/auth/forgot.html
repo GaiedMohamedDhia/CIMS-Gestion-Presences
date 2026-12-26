@@ -1,0 +1,9 @@
+{% extends "base_auth.html" %}{% from "components/macros.html" import champ, jeton %}{% block titre %}Mot de passe oublié{% endblock %}
+{% block accroche %}On va récupérer votre accès.{% endblock %}
+{% block description %}Indiquez votre adresse. Si un compte correspond, un code part vers l’adresse enregistrée.{% endblock %}
+{% block corps %}<h1>Mot de passe oublié</h1><p class="acces-intro">Nous envoyons un code à l’adresse enregistrée sur votre compte.</p>
+{% if erreur %}<div class="alerte danger secoue" role="alert">{{ icone('circle-alert') }}<span>{{ erreur }}</span></div>{% endif %}
+<form method="post" data-valider data-attente novalidate>{{ jeton() }}{{ champ('email', 'Adresse email', adresse, 'email', 'user', True, attrs='autocomplete="email" autofocus') }}
+<button class="btn btn-principal btn-large" type="submit">{{ icone('mail') }} Envoyer le code</button></form>
+<div class="alerte info apres">{{ icone('info') }}<span>Par sécurité, la réponse est la même qu’un compte existe ou non pour cette adresse.</span></div>
+<p class="acces-bas"><a href="{{ url_for('auth.login') }}">Revenir à la connexion</a></p>{% endblock %}

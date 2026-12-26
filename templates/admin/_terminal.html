@@ -1,0 +1,7 @@
+{% from "components/macros.html" import modale, champ, choix, bascule %}
+{% macro fenetre(genres, d=None) %}{% call modale('m-terminal', 'Modifier le terminal' if d else 'Ajouter un terminal', url_for('admin.terminal_enregistrer'), 'fingerprint') %}<input type="hidden" name="id" value="{{ d.id if d else '' }}">
+{{ champ('nom','Nom',d.nom if d else '',requis=True,attrs='maxlength="80" minlength="2" placeholder="Ex. Entrée principale"') }}
+{% if d %}<input type="hidden" name="genre" value="{{ d.genre }}">{% else %}{{ choix('genre','Type d’appareil',genres.items(),'zkteco',True) }}{% endif %}{{ champ('emplacement','Emplacement',d.emplacement if d else '',ic='map-pin',attrs='maxlength="120"') }}
+<div data-si-valeur="genre:zkteco"><div class="grille-2">{{ champ('adresse_ip','Adresse IP',d.adresse_ip if d else '',attrs='data-requis placeholder="192.168.1.201"') }}{{ champ('port','Port',d.port if d else 4370,'number',attrs='min="1" max="65535"') }}</div>{{ champ('cle_communication','Clé de communication','','number',aide='Laissez vide pour garder la valeur actuelle.' if d else 'Seulement si le terminal en demande une.',attrs='min="0" max="999999" autocomplete="off"') }}</div>
+<div data-si-valeur="genre:simulateur"><div class="alerte avertir">{{ icone('flask-conical') }}<span>Le simulateur ne reconnaît aucune empreinte. Il sert seulement à tester l’application.</span></div><br></div>
+<div data-si-valeur="genre:zkteco,simulateur">{{ bascule('synchro_auto','Synchronisation automatique',d.synchro_auto if d else True) }}</div>{% endcall %}{% endmacro %}

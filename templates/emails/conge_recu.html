@@ -1,0 +1,3 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Une demande de congé attend votre décision.') }}{{ fiche([('Employé', demandeur.nom_complet), ('Période', 'Du ' ~ demande.date_debut|date_fr ~ ' au ' ~ demande.date_fin|date_fr), ('Durée', demande.jours ~ ' jour(s) ouvrable(s)')]) }}{% endblock %}

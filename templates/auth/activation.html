@@ -1,0 +1,19 @@
+{% extends "base_connexion.html" %}{% from "components/macros.html" import jeton %}
+{% block titre %}Demande de compte{% endblock %}
+{% block accroche %}{{ {'attente':'Votre demande est entre de bonnes mains','acceptee':'Bienvenue au CIMS','refusee':'Suivi de votre demande'}[etat] }}{% endblock %}
+{% block description %}L’administrateur vérifie chaque demande avant d’ouvrir l’accès à l’espace employé.{% endblock %}
+{% block corps %}
+<div class="suivi-demande etat-{{ etat }}" data-activation="{{ etat }}" data-url="{{ url_for('auth.activation_statut') }}">
+  <div class="suivi-scene">{% include "components/illustration_activation.svg" %}
+    <span class="avatar tres-grand teinte-{{ u.id % 6 }} suivi-avatar">{% if u.avatar %}<img src="{{ url_for('auth.activation_photo', v=u.avatar[:8]) }}" alt="Votre photo de profil">{% else %}{{ u.initiales }}{% endif %}</span></div>
+  <h2>{{ {'attente':'Votre compte attend l’activation','acceptee':'Votre compte est activé','refusee':'Votre demande a été refusée'}[etat] }}</h2>
+  <p class="connexion-intro">{% if etat == 'attente' %}{{ u.prenom }}, votre adresse est confirmée. L’administrateur doit maintenant accepter votre demande. Vous recevrez sa décision par email.{% elif etat == 'acceptee' %}{{ u.prenom }}, l’administrateur a accepté votre demande. Connectez-vous pour ouvrir votre espace personnel.{% else %}{{ u.prenom }}, l’administrateur n’a pas accepté votre demande de création de compte.{% endif %}</p>
+  {% if etat == 'refusee' %}<div class="alerte danger" role="alert">{{ icone('circle-alert') }}<span><strong>Motif du refus :</strong> {{ decision.motif }}<br><small>Décision du {{ decision.created_at|horodatage }}</small></span></div>{% endif %}
+  <ol class="suivi-etapes" aria-label="Avancement de la demande">
+    {% for titre, detail, fait in [('Compte créé', u.created_at|horodatage, true), ('Email vérifié', u.email, true), ('Décision de l’administrateur', {'attente':'En cours','acceptee':'Acceptée','refusee':'Refusée'}[etat], etat != 'attente'), ('Accès à votre espace', {'attente':'Après acceptation','acceptee':'Ouvert','refusee':'Fermé'}[etat], etat == 'acceptee')] %}
+    <li class="{{ 'fait' if fait }}{{ ' encours' if loop.index == 3 and etat == 'attente' }}{{ ' refus' if loop.index == 3 and etat == 'refusee' }}"><i aria-hidden="true">{% if loop.index == 3 and etat == 'refusee' %}{{ icone('x') }}{% elif fait %}{{ icone('check') }}{% elif loop.index == 3 %}{{ icone('hourglass') }}{% else %}{{ icone('lock') }}{% endif %}</i><span><strong>{{ titre }}</strong><small>{{ detail }}</small></span></li>{% endfor %}</ol>
+  {% if etat == 'attente' %}<p class="suivi-direct" aria-live="polite"><span class="suivi-point" aria-hidden="true"></span><span>Statut actualisé automatiquement, vérifié à <span data-verifie>{{ '%02d:%02d:%02d'|format(maintenant.hour, maintenant.minute, maintenant.second) }}</span></span></p>
+  <a class="btn btn-principal btn-large" href="{{ url_for('auth.activation') }}" data-verifier>{{ icone('refresh-cw') }} Vérifier le statut</a>{% endif %}
+  <div class="suivi-actions"><a class="btn btn-large {{ 'btn-principal' if etat == 'acceptee' else 'btn-second' }}" href="{{ url_for('auth.login') }}">{{ icone('log-in') }} {{ 'Se connecter' if etat == 'acceptee' else 'Retour à la connexion' }}</a>
+    {% if etat != 'acceptee' %}<form method="post" action="{{ url_for('auth.activation_quitter') }}">{{ jeton() }}<button class="btn btn-second btn-large">{{ icone('log-out') }} Se déconnecter</button></form>{% endif %}</div>
+</div>{% endblock %}

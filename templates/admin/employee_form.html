@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "components/macros.html" import entete, champ, choix, mot_de_passe, jeton %}
+{% block titre %}{{ 'Modifier' if utilisateur else 'Ajouter' }} un employé{% endblock %}
+{% block contenu %}
+{% call entete('Modifier ' ~ utilisateur.nom_complet if utilisateur else 'Ajouter un administrateur' if valeurs.role == 'admin' else 'Ajouter un employé', '' if utilisateur else 'La personne recevra un email pour choisir son mot de passe.', 'user-plus') %}<a class="btn btn-second" href="{{ url_for('admin.employee_detail', numero=utilisateur.id) if utilisateur else url_for('admin.employees') }}">{{ icone('arrow-left') }} Retour</a>{% endcall %}
+{% if erreur %}<div class="alerte danger" role="alert">{{ icone('circle-alert') }}<span>{{ erreur }}</span></div>{% endif %}
+<form method="post" class="pile" data-valider data-attente novalidate>{{ jeton() }}
+<section class="carte"><header><h2>Identité</h2></header><div class="grille-3">
+  {{ champ('prenom','Prénom',valeurs.prenom,requis=True,ic='user',attrs='maxlength="80"') }}{{ champ('nom','Nom',valeurs.nom,requis=True,ic='user',attrs='maxlength="80"') }}{{ choix('genre','Genre',[('Homme','Homme'),('Femme','Femme')],valeurs.genre,True,'Choisir…') }}
+  {{ champ('email','Email professionnel',valeurs.email,'email','mail',True) }}{{ champ('telephone','Téléphone',valeurs.telephone,'tel','phone') }}{{ choix('role','Rôle',[('employee','Employé'),('admin','Administrateur')] if 'administrateurs' in current_user.droits else [('employee','Employé')],valeurs.role or 'employee',True) }}</div></section>
+<section class="carte"><header><h2>Situation professionnelle</h2></header><div class="grille-3">
+  {{ champ('matricule','Matricule',valeurs.matricule,ic='id-card',aide='' if utilisateur else 'Laissez vide pour attribuer ' ~ prochain,attrs='maxlength="20"') }}{{ choix('department_id','Département',options(departements),valeurs.department_id,vide='Non affecté') }}{{ champ('poste','Poste',valeurs.poste,ic='briefcase',attrs='maxlength="100"') }}
+  {{ champ('date_embauche','Date d’embauche',valeurs.date_embauche,'date','calendar-days') }}{{ choix('schedule_id','Horaire individuel',options(horaires),valeurs.schedule_id,vide='Celui du département',aide='Prioritaire sur l’horaire du département.') }}{{ champ('solde_annuel','Jours de congé par an',valeurs.solde_annuel if valeurs else reglage('conges_annuels'),'number','plane',attrs='min="0" max="365" step="0.5"') }}</div></section>
+{% if not utilisateur %}<section class="carte"><header><h2>Mot de passe</h2><small>Facultatif</small></header>{{ champ('password','Mot de passe initial','','password','lock',aide='10 caractères avec minuscule, majuscule, chiffre et caractère spécial. Vide : la personne le choisit grâce au lien reçu par email.',attrs='autocomplete="new-password" data-fort') }}</section>{% endif %}
+<div class="fin-form"><button class="btn btn-principal" type="submit">{{ icone('save') }} Enregistrer</button></div></form>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base_auth.html" %}{% block titre %}Lien expiré{% endblock %}
+{% block corps %}<h1>Lien expiré</h1><p class="acces-intro">Ce lien a déjà servi ou n’est plus valable.</p>
+<a class="btn btn-principal btn-large" href="{{ url_for('auth.mot_de_passe_oublie') }}">{{ icone('mail') }} Recevoir un code</a>
+<p class="acces-bas"><a href="{{ url_for('auth.login') }}">Revenir à la connexion</a></p>{% endblock %}

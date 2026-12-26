@@ -1,0 +1,75 @@
+/* Connexion et inscription : design d'origine (avant la 2.1.0). Classes propres a ces pages, sans effet sur les autres. */
+.connexion { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); min-height: 100vh; }
+.connexion-vitrine { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 24px; padding: 40px; text-align: center; color: #fff; background: linear-gradient(150deg, #22B4AA, #1284B5 40%, #0C4F8E 68%, #14255A); position: sticky; top: 0; height: 100vh; }
+.connexion-vitrine::before { content: ""; position: absolute; inset: -30%; background: radial-gradient(circle at 25% 20%, rgba(127,240,230,.32), transparent 38%), radial-gradient(circle at 80% 85%, rgba(20,184,186,.26), transparent 36%); animation: deriver 18s ease-in-out infinite alternate; }
+.connexion-vitrine > * { position: relative; }
+.connexion-logo { width: min(190px, 24vh); height: auto; }
+.connexion-message h1 { color: #fff; font-size: clamp(1.5rem, 2.3vw, 2.1rem); }
+.connexion-message p { max-width: 460px; margin: 8px auto 0; color: #E0F4F6; font-size: 1.02rem; }
+.connexion-vitrine .acces-dessin { width: min(430px, 84%); max-width: none; max-height: 34vh; align-self: auto; }
+.connexion-points { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.connexion-points li { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 22px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.24); backdrop-filter: blur(6px); font-size: .875rem; font-weight: 550; }
+.flotte-1 { animation: flotter 7s ease-in-out infinite; }
+.flotte-2 { animation: flotter 6s ease-in-out -2s infinite; }
+.flotte-3 { animation: flotter 8s ease-in-out -4s infinite; }
+.trace { stroke-dasharray: 420; animation: tracer 4.5s ease-in-out infinite; }
+.connexion-volet { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px 24px; background: var(--surface); }
+.connexion-theme { position: absolute; top: 20px; right: 22px; }
+.connexion-boite { width: 100%; max-width: 410px; margin: auto 0; animation: monter .5s var(--doux) backwards; }
+.connexion-boite.large { max-width: 590px; }
+.connexion-boite h2 { font-size: 1.75rem; }
+.connexion-intro { color: var(--texte-2); margin: 5px 0 22px; }
+.connexion-boite .alerte { margin-bottom: 18px; }
+.connexion-ligne { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0 20px; font-size: .9063rem; flex-wrap: wrap; }
+.connexion-bas { margin-top: 20px; text-align: center; color: var(--texte-2); }
+.connexion-bas a { font-weight: 600; }
+.connexion-pied { font-size: .8125rem; color: var(--texte-3); margin-top: 24px; text-align: center; }
+.connexion-logo-mobile { display: none; }
+.connexion-demo { margin-top: 20px; padding: 13px 16px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--bord); font-size: .875rem; }
+.connexion-demo summary { cursor: pointer; font-weight: 600; }
+.connexion-demo p { margin: 9px 0; color: var(--texte-2); }
+.connexion-demo div { display: flex; flex-wrap: wrap; gap: 7px; }
+.connexion-page .toasts { top: auto; bottom: 20px; }
+.connexion-page .toast-cims { border-left: 1px solid var(--bord); }
+.connexion-page .robustesse-barre { display: block; height: 6px; border-radius: 6px; background: var(--bord); overflow: hidden; }
+.connexion-page .robustesse .robustesse-barre span { display: none; }
+.connexion-page .robustesse .robustesse-barre span:first-child { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--danger); transition: width .3s var(--doux), background .3s; }
+.connexion-page .robustesse[data-score="1"] .robustesse-barre span:first-child { width: 20%; }
+.connexion-page .robustesse[data-score="2"] .robustesse-barre span:first-child { width: 40%; }
+.connexion-page .robustesse[data-score="3"] .robustesse-barre span:first-child { width: 60%; background: #E08A00; }
+.connexion-page .robustesse[data-score="4"] .robustesse-barre span:first-child { width: 80%; background: var(--turquoise); }
+.connexion-page .robustesse[data-score="5"] .robustesse-barre span:first-child { width: 100%; background: #12A070; }
+
+/* Suivi d'une demande de compte */
+.suivi-demande { text-align: center; }
+.suivi-scene { position: relative; margin-bottom: 16px; }
+.suivi-dessin { display: block; width: 100%; }
+.suivi-scene .suivi-avatar { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 78px; height: 78px; font-size: 1.5rem; border: 4px solid var(--surface); box-shadow: 0 8px 22px rgba(16,35,71,.24); }
+.suivi-oui, .suivi-non { display: none; }
+.suivi-cadran { transform-origin: 268px 69px; animation: tourner 2.6s linear infinite; }
+.etat-acceptee .suivi-cadran, .etat-refusee .suivi-cadran { animation: none; stroke-dasharray: none; }
+.etat-acceptee .suivi-cadran { stroke: #12A070; } .etat-refusee .suivi-cadran { stroke: #C9433A; }
+.etat-acceptee .suivi-aiguille, .etat-refusee .suivi-aiguille { display: none; }
+.etat-acceptee .suivi-oui, .etat-refusee .suivi-non { display: block; }
+.suivi-demande .alerte { text-align: left; }
+.suivi-etapes { list-style: none; margin: 0 0 18px; padding: 0; text-align: left; }
+.suivi-etapes li { position: relative; display: flex; align-items: center; gap: 14px; padding: 7px 0; color: var(--texte-3); }
+.suivi-etapes li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 42px; width: 3px; height: 16px; border-radius: 3px; background: var(--bord); }
+.suivi-etapes li.fait:not(:last-child)::after { background: var(--turquoise); }
+.suivi-etapes i { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--bord-fort); }
+.suivi-etapes .fait i { background: var(--turquoise); border-color: var(--turquoise); color: #062A33; }
+.suivi-etapes .encours i { background: var(--accent-doux); border-color: var(--accent); color: var(--accent); animation: suivi-onde 2s ease-out infinite; }
+.suivi-etapes .refus i { background: #B3261E; border-color: #B3261E; color: #fff; }
+.suivi-etapes span { display: grid; min-width: 0; line-height: 1.35; } .suivi-etapes small { overflow-wrap: anywhere; }
+.suivi-etapes .fait strong, .suivi-etapes .encours strong { color: var(--texte); }
+.suivi-direct { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 14px; font-size: .8438rem; color: var(--texte-3); }
+.suivi-point { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #12A070; animation: suivi-onde 2s ease-out infinite; }
+.suivi-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .suivi-actions > * { flex: 1 1 180px; }
+@keyframes suivi-onde { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--turquoise) 60%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
+
+@media (max-width: 991px) {
+  .connexion { grid-template-columns: minmax(0, 1fr); }
+  .connexion-vitrine { display: none; }
+  .connexion-volet { min-height: 100vh; background: linear-gradient(180deg, var(--accent-doux), var(--surface) 34%); }
+  .connexion-logo-mobile { display: block; margin-bottom: 18px; border-radius: 16px; }
+}

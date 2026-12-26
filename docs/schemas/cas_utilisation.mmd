@@ -1,0 +1,37 @@
+flowchart LR
+  V([Visiteur])
+  E([Employé])
+  A([Administrateur])
+  P([Planificateur])
+  subgraph CIMS ["CIMS – Gestion intelligente des présences"]
+    direction TB
+    U1(Demander un compte)
+    U2(Se connecter)
+    U3(Réinitialiser son mot de passe)
+    U4(Gérer son profil et sa photo)
+    U5(Pointer arrivée, pause et départ)
+    U6(Justifier une absence)
+    U7(Demander une autorisation de sortie)
+    U8(Demander un congé)
+    U10(Télécharger ses rapports)
+    U9(Consulter ses notifications)
+    A1(Gérer les employés)
+    A2(Saisir et corriger les présences)
+    A3(Pointage collectif)
+    A4(Décider des demandes et justificatifs)
+    A5(Organiser départements et horaires)
+    A6(Produire les rapports)
+    A7(Consulter l'audit et les emails)
+    A9(Vérifier le double pointage)
+    A10(Suivre les pauses)
+    A11(Signer les documents)
+    A8(Sauvegarder et restaurer)
+    S3(Lire les terminaux)
+    S1(Détecter les absences)
+    S2(Envoyer rappels et rapports)
+  end
+  V --- U1 & U2 & U3
+  E --- U2 & U4 & U5 & U6 & U7 & U8 & U9 & U10
+  A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11 --- A
+  U2 & U4 & U9 --- A
+  S1 & S2 & S3 --- P

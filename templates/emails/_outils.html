@@ -1,0 +1,8 @@
+{%- macro bouton(url, texte) -%}
+<p style="margin:26px 0 6px"><a href="{{ url }}" style="display:inline-block;background:#0866A0;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 24px;border-radius:10px">{{ texte }}</a></p>
+{%- endmacro -%}
+{%- macro p(texte) -%}<p style="margin:0 0 14px;font-size:15px;line-height:1.6">{{ texte }}</p>{%- endmacro -%}
+{%- macro fiche(lignes) -%}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 14px;background:#F1F5F9;border-radius:12px">
+{%- for nom, valeur in lignes if valeur %}<tr><td style="padding:10px 16px;font-size:14px;color:#64748B;width:38%;vertical-align:top">{{ nom }}</td><td style="padding:10px 16px;font-size:14px;font-weight:600">{{ valeur }}</td></tr>{% endfor -%}
+</table>{%- endmacro -%}

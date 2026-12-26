@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme-pref="{{ theme }}" data-bs-theme="{{ 'dark' if theme == 'dark' else 'light' }}">
+<head>{% include "components/tete.html" %}<link rel="stylesheet" href="{{ statique('css/connexion.css') }}"><title>{% block titre %}Connexion{% endblock %} · CIMS</title></head>
+<body class="connexion-page">
+<a class="evitement" href="#contenu">Aller au formulaire</a>
+<div class="connexion">
+  <section class="connexion-vitrine">
+    <img class="connexion-logo" src="{{ statique('images/logo-cims.png') }}" alt="CIMS – Centre Informatique du Ministère de la Santé" width="190" height="187">
+    <div class="connexion-message"><h1>{% block accroche %}Gestion intelligente des présences{% endblock %}</h1>
+      <p>{% block description %}Pointage, absences, autorisations et congés : tout le suivi du personnel, au même endroit.{% endblock %}</p></div>
+    {% include "components/illustration.svg" %}
+    <ul class="connexion-points"><li>{{ icone('clock') }} Pointage à l’heure de Tunis</li><li>{{ icone('shield-check') }} Accès protégés</li><li>{{ icone('chart-column') }} Statistiques réelles</li></ul>
+  </section>
+  <main class="connexion-volet" id="contenu">
+    <button class="barre-bouton connexion-theme" type="button" data-theme-bascule aria-label="Changer de thème">{{ icone('moon', 'lune') }}{{ icone('sun', 'soleil') }}</button>
+    <div class="connexion-boite{% block taille %}{% endblock %}">
+      <img class="connexion-logo-mobile" src="{{ statique('images/logo-cims-carre.png') }}" alt="CIMS" width="72" height="72">
+      {% block corps %}{% endblock %}</div>
+    <p class="connexion-pied">{{ reglage('etablissement_nom') }}</p>
+  </main>
+</div>
+{% include "components/messages.html" %}
+<script src="{{ statique('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
+<script src="{{ statique('js/app.js') }}" defer data-icones="{{ statique('vendor/lucide/icones.svg') }}" id="script-app"></script>
+</body></html>

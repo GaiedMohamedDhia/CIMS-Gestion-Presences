@@ -1,0 +1,28 @@
+{% extends "base_connexion.html" %}{% from "components/macros.html" import champ, mot_de_passe, choix, robustesse, jeton %}
+{% block titre %}Inscription{% endblock %}{% block taille %} large{% endblock %}
+{% block accroche %}Rejoignez votre espace employé{% endblock %}
+{% block description %}Vérifiez votre adresse email, puis l’administrateur active votre compte.{% endblock %}
+{% block corps %}
+<h2>Créer un compte</h2><p class="connexion-intro">Réservé aux employés du CIMS.</p>
+{% if erreur %}<div class="alerte danger secoue" role="alert">{{ icone('circle-alert') }}<span>{{ erreur }}</span></div>{% endif %}
+<form method="post" enctype="multipart/form-data" data-valider data-attente novalidate>
+  {{ jeton() }}
+  <div class="photo-choix"><span class="avatar tres-grand" id="photo-apercu" data-initiales>{{ icone('user') }}</span>
+    <div><strong>Photo de profil</strong><small>Facultative. JPG, PNG ou WebP, 5 Mo maximum.</small>
+      <label class="btn btn-second btn-petit">{{ icone('camera') }} Choisir une photo<input type="file" name="avatar" accept=".jpg,.jpeg,.png,.webp" data-apercu="photo-apercu" data-max="5" hidden></label>
+      <button type="button" class="btn btn-second btn-petit" id="photo-retirer" hidden>Retirer</button></div></div>
+  <div class="grille-2">
+    {{ champ('prenom', 'Prénom', valeurs.prenom, 'text', 'user', True, attrs='autocomplete="given-name" maxlength="80"') }}
+    {{ champ('nom', 'Nom', valeurs.nom, 'text', 'user', True, attrs='autocomplete="family-name" maxlength="80"') }}
+    {{ champ('email', 'Adresse email', valeurs.email, 'email', 'mail', True, attrs='autocomplete="email" maxlength="150"') }}
+    {{ champ('telephone', 'Téléphone', valeurs.telephone, 'tel', 'phone', True, attrs='autocomplete="tel" maxlength="20" placeholder="+216 71 000 000"') }}
+    {{ choix('genre', 'Genre', [('Homme','Homme'),('Femme','Femme')], valeurs.genre, True, 'Choisir…') }}
+    {{ choix('department_id', 'Département', options(departements), valeurs.department_id, departements|length > 0, 'Choisir…') }}
+    {{ mot_de_passe('password', 'Mot de passe', 'new-password', 'data-fort') }}
+    {{ mot_de_passe('confirm_password', 'Confirmation', 'new-password', 'data-identique="password"') }}
+  </div>
+  {{ robustesse() }}
+  <button class="btn btn-principal btn-large" type="submit">{{ icone('user-plus') }} Envoyer ma demande</button>
+</form>
+<p class="connexion-bas">Déjà inscrit ? <a href="{{ url_for('auth.login') }}">Se connecter</a></p>
+{% endblock %}

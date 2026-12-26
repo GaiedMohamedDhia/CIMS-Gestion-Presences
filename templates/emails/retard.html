@@ -1,0 +1,3 @@
+{% extends "emails/base.html" %}
+{% from "emails/_outils.html" import bouton, p, fiche %}
+{% block corps %}{{ p('Votre arrivée a été enregistrée après l’heure prévue.') }}{{ fiche([('Date', presence.date|date_longue), ('Heure normale', prevue), ('Heure réelle', presence.check_in|heure), ('Retard', presence.retard_minutes ~ ' minute(s)')]) }}{% endblock %}

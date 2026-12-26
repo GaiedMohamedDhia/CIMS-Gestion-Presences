@@ -1,0 +1,7 @@
+{% extends "base_auth.html" %}{% from "components/macros.html" import mot_de_passe, robustesse, jeton %}{% block titre %}Nouveau mot de passe{% endblock %}
+{% block accroche %}Choisissez un mot de passe solide.{% endblock %}
+{% block corps %}<h1>Nouveau mot de passe</h1><p class="acces-intro">{{ 'Votre code a été vérifié. ' if par_code }}Choisissez un nouveau mot de passe.</p>
+{% if erreur %}<div class="alerte danger secoue" role="alert">{{ icone('circle-alert') }}<span>{{ erreur }}</span></div>{% endif %}
+<form method="post" data-valider data-attente novalidate>{{ jeton() }}{{ mot_de_passe('password', 'Nouveau mot de passe', 'new-password', 'data-fort') }}{{ robustesse() }}{{ mot_de_passe('confirm_password', 'Confirmation', 'new-password', 'data-identique="password"') }}
+<button class="btn btn-principal btn-large" type="submit">{{ icone('lock') }} Enregistrer le mot de passe</button></form>
+<div class="alerte avertir apres">{{ icone('shield-check') }}<span>Vos sessions ouvertes et les codes encore en circulation seront annulés.</span></div>{% endblock %}
